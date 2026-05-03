@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Machine — A Causal Engine for History, Present & Future | 时间机器</title>
+<meta name="description" content="Time as a structured, navigable, modifiable space. Six modules: zoomable timeline, causal graph, counterfactual simulator, butterfly-effect engine, future projection, causal importance ranking. Bilingual EN / 中文.">
+<meta name="keywords" content="time machine, causal engine, history graph, counterfactual, butterfly effect, future projection, big history, 时间机器, 因果引擎, 反事实">
+<meta name="author" content="Gewenbo">
+<link rel="canonical" href="https://time.psyverse.fun/">
+<link rel="alternate" hreflang="en" href="https://time.psyverse.fun/">
+<link rel="alternate" hreflang="zh-CN" href="https://time.psyverse.fun/">
+<link rel="alternate" hreflang="x-default" href="https://time.psyverse.fun/">
+<meta property="og:title" content="Time Machine — A Causal Engine for History, Present & Future">
+<meta property="og:description" content="A causal map of reality. Six modules from Big Bang to deep future.">
+<meta property="og:url" content="https://time.psyverse.fun/">
+<meta property="og:site_name" content="Psyverse">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time Machine — Causal Engine">
+<meta name="twitter:description" content="Time as navigable, modifiable space.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070b14">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Time Machine","alternateName":"时间机器","description":"A causal engine for history, present, and future.","url":"https://time.psyverse.fun/","inLanguage":["en","zh-CN"],"author":{"@type":"Person","name":"Gewenbo","url":"https://psyverse.fun/"},"publisher":{"@type":"Organization","name":"Psyverse","url":"https://psyverse.fun/"}}</script>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23070b14'/><circle cx='16' cy='16' r='11' fill='none' stroke='%23eedfb6' stroke-width='1.4'/><line x1='16' y1='16' x2='16' y2='8' stroke='%23ffd166' stroke-width='1.4' stroke-linecap='round'/><line x1='16' y1='16' x2='22' y2='19' stroke='%2356e6ff' stroke-width='1.4' stroke-linecap='round'/><circle cx='16' cy='16' r='1.4' fill='%23ff6b9d'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://analytics-dashboard-two-blue.vercel.app/tracker.js" defer></script>
+<style>
+:root{
+  --void:#070b14; --abyss:#0d1424; --deep:#141d36; --rim:#1f2a48;
+  --line:rgba(238,223,182,.10); --line-strong:rgba(238,223,182,.24);
+  --text:#eedfb6; --dim:#8d92b3; --faint:#56597a;
+  --past:#56e6ff;       /* cyan — past */
+  --present:#ffd166;    /* gold — present */
+  --future:#ff6b9d;     /* pink — future */
+  --counter:#a78bfa;    /* violet — counterfactual */
+  --good:#5ee2a0;       /* green — optimistic */
+  --bad:#e07578;        /* red — catastrophic */
+  --display:'Cormorant Garamond',serif;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);color:var(--text);
+  font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;
+  min-height:100vh;overflow-x:hidden;
+}
+body.zh{font-family:'Noto Sans SC',sans-serif;}
+body.zh .display{font-family:'Noto Serif SC',serif;}
+.display{font-family:var(--display);letter-spacing:-.012em;font-weight:500;}
+.mono{font-family:var(--mono);}
+a{color:var(--past);text-decoration:none;}
+a:hover{color:var(--present);}
+
+.bg{position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(circle at 18% 22%,rgba(86,230,255,.05) 0%,transparent 45%),
+    radial-gradient(circle at 82% 78%,rgba(255,107,157,.05) 0%,transparent 45%),
+    var(--void);}
+canvas#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(7,11,20,.78);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);}
+.nav-inner{max-width:1320px;margin:0 auto;padding:14px 32px;
+  display:flex;align-items:center;gap:20px;}
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;}
+.brand-mark{width:36px;height:36px;border-radius:50%;
+  background:var(--abyss);border:1px solid var(--line-strong);position:relative;}
+.brand-mark::before{content:"";position:absolute;width:1.6px;height:14px;background:var(--present);top:5px;left:17px;border-radius:1px;}
+.brand-mark::after{content:"";position:absolute;width:11px;height:1.6px;background:var(--past);top:17px;left:17px;border-radius:1px;transform-origin:0 50%;transform:rotate(35deg);}
+.brand-mark span{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--future);top:50%;left:50%;transform:translate(-50%,-50%);}
+.brand-text{font-family:var(--display);font-size:1.32rem;font-weight:600;letter-spacing:-.005em;}
+.nav-links{display:flex;gap:22px;margin-left:auto;}
+.nav-links a{color:var(--dim);font-size:.82rem;font-weight:500;
+  transition:color .15s;font-family:var(--mono);text-transform:lowercase;}
+.nav-links a:hover{color:var(--present);}
+.lang-btn{padding:6px 14px;border:1px solid var(--line-strong);background:transparent;
+  color:var(--text);border-radius:0;font-family:var(--mono);font-size:.78rem;cursor:pointer;
+  transition:all .15s;letter-spacing:.06em;}
+.lang-btn:hover{border-color:var(--present);color:var(--present);}
+@media(max-width:880px){.nav-links{display:none;}}
+
+section{padding:110px 32px;position:relative;}
+.wrap{max-width:1320px;margin:0 auto;}
+.eyebrow{display:inline-block;font-family:var(--mono);font-size:.74rem;
+  color:var(--present);letter-spacing:.22em;text-transform:uppercase;
+  padding:5px 14px;border:1px solid var(--line-strong);border-radius:0;
+  margin-bottom:24px;}
+h1{font-family:var(--display);font-size:clamp(2.6rem,6.5vw,5.8rem);
+  line-height:1;letter-spacing:-.025em;margin-bottom:24px;font-weight:500;}
+h1 .it{font-style:italic;color:var(--present);}
+h2{font-family:var(--display);font-size:clamp(2rem,4.4vw,3.6rem);
+  line-height:1.05;letter-spacing:-.02em;margin-bottom:14px;font-weight:500;}
+h3{font-family:var(--display);font-size:1.5rem;font-weight:500;margin-bottom:8px;}
+h4{font-family:var(--mono);font-size:.74rem;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;color:var(--past);
+  margin-bottom:14px;}
+.lede{font-size:1.12rem;color:var(--dim);max-width:780px;line-height:1.7;}
+.lede em{color:var(--present);font-style:italic;}
+.section-head{margin-bottom:48px;max-width:840px;}
+
+/* HERO */
+.hero{padding:170px 32px 80px;}
+.hero h1{max-width:1100px;}
+.hero h1 .grad{background:linear-gradient(120deg,var(--past) 0%,var(--present) 50%,var(--future));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero .lede{margin-bottom:36px;font-size:1.18rem;}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+.btn{padding:13px 26px;border-radius:0;font-family:var(--mono);font-size:.84rem;
+  font-weight:500;cursor:pointer;transition:all .2s;
+  display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;letter-spacing:.04em;}
+.btn-pri{background:var(--present);color:var(--void);}
+.btn-pri:hover{background:var(--past);}
+.btn-sec{background:transparent;border-color:var(--line-strong);color:var(--text);}
+.btn-sec:hover{border-color:var(--present);color:var(--present);}
+
+.formula{margin-top:60px;padding:24px;background:var(--abyss);border:1px solid var(--line);
+  font-family:var(--mono);font-size:.92rem;color:var(--dim);max-width:860px;}
+.formula .label{font-size:.7rem;letter-spacing:.18em;color:var(--faint);margin-bottom:10px;text-transform:uppercase;}
+.formula b{color:var(--present);}
+.formula .eq{font-size:1.05rem;color:var(--text);}
+.formula .gloss{margin-top:8px;font-size:.78rem;}
+
+/* MODULE 1 — TIMELINE */
+.tl-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);padding:30px;}
+.tl-zoom{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px;font-family:var(--mono);font-size:.74rem;}
+.tl-zoom button{padding:7px 14px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:all .15s;}
+.tl-zoom button.active,.tl-zoom button:hover{border-color:var(--present);color:var(--present);background:rgba(255,209,102,.06);}
+.tl-track{position:relative;height:80px;background:var(--deep);border:1px solid var(--line);margin-bottom:24px;overflow:hidden;}
+.tl-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--past),var(--present),var(--future),transparent);
+  transform:translateY(-50%);}
+.tl-event{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;
+  background:var(--abyss);border:2px solid var(--present);transform:translate(-50%,-50%);cursor:pointer;transition:all .2s;}
+.tl-event:hover,.tl-event.active{transform:translate(-50%,-50%) scale(1.45);box-shadow:0 0 14px var(--present);background:var(--present);}
+.tl-event-label{position:absolute;top:calc(50% + 14px);left:50%;transform:translateX(-50%);
+  font-family:var(--mono);font-size:.66rem;color:var(--dim);white-space:nowrap;pointer-events:none;}
+.tl-detail{display:grid;grid-template-columns:280px 1fr;gap:30px;
+  background:var(--deep);border:1px solid var(--line);padding:24px;}
+@media(max-width:780px){.tl-detail{grid-template-columns:1fr;}}
+.tl-detail .when{font-family:var(--mono);font-size:.78rem;color:var(--present);}
+.tl-detail .title{font-family:var(--display);font-size:1.7rem;font-weight:500;margin-bottom:6px;}
+.tl-detail .epoch{font-size:.84rem;color:var(--dim);font-style:italic;}
+.tl-detail .body p{margin-bottom:14px;color:var(--text);}
+.tl-detail .body strong{color:var(--present);}
+.tl-detail h5{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--past);margin:18px 0 8px;font-weight:500;}
+.tl-detail ul{margin-left:18px;color:var(--dim);}
+.tl-detail ul li{margin-bottom:5px;font-size:.94rem;}
+.tl-detail .related{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.tl-rel{padding:4px 10px;font-family:var(--mono);font-size:.72rem;background:var(--abyss);border:1px solid var(--line);color:var(--past);cursor:pointer;}
+.tl-rel:hover{border-color:var(--present);color:var(--present);}
+
+/* MODULE 2 — CAUSAL GRAPH */
+.cg-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);padding:30px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;}
+@media(max-width:980px){.cg-stage{grid-template-columns:1fr;}}
+.cg-canvas{position:relative;height:580px;background:radial-gradient(ellipse at center,var(--deep),var(--abyss));
+  border:1px solid var(--line);overflow:hidden;}
+.cg-canvas svg{width:100%;height:100%;display:block;}
+.cg-info{padding:8px;}
+.cg-info .layer{font-family:var(--mono);font-size:.74rem;color:var(--present);letter-spacing:.16em;text-transform:uppercase;}
+.cg-info .name{font-family:var(--display);font-size:1.7rem;font-weight:500;margin:6px 0 14px;}
+.cg-info p{color:var(--text);font-size:.96rem;line-height:1.7;margin-bottom:14px;}
+.cg-info .traces{display:grid;grid-template-columns:1fr;gap:10px;}
+.trace{padding:14px;background:var(--deep);border:1px solid var(--line);}
+.trace .k{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px;}
+.trace.causes .k{color:var(--past);}
+.trace.effects .k{color:var(--future);}
+.trace ul{margin-left:18px;color:var(--dim);font-size:.86rem;}
+.trace li{margin-bottom:4px;cursor:pointer;}
+.trace.causes li:hover{color:var(--past);}
+.trace.effects li:hover{color:var(--future);}
+
+/* MODULE 3 — COUNTERFACTUAL */
+.cf-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);padding:30px;}
+.cf-controls{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:14px;}
+@media(max-width:600px){.cf-controls{grid-template-columns:1fr;}}
+.cf-input{padding:14px 18px;background:var(--deep);border:1px solid var(--line-strong);color:var(--text);font-family:var(--display);font-size:1.1rem;font-style:italic;outline:none;}
+.cf-input:focus{border-color:var(--counter);}
+.cf-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:24px;}
+.cf-preset{padding:6px 14px;background:var(--deep);border:1px solid var(--line);font-family:var(--mono);font-size:.78rem;color:var(--dim);cursor:pointer;transition:all .15s;}
+.cf-preset:hover{border-color:var(--counter);color:var(--counter);}
+.cf-fork{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+@media(max-width:780px){.cf-fork{grid-template-columns:1fr;}}
+.cf-branch{padding:24px;background:var(--deep);border:1px solid var(--line);border-top:3px solid;}
+.cf-branch.actual{border-top-color:var(--past);}
+.cf-branch.counter{border-top-color:var(--counter);}
+.cf-branch .tag{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;}
+.cf-branch.actual .tag{color:var(--past);}
+.cf-branch.counter .tag{color:var(--counter);}
+.cf-branch h5{font-family:var(--display);font-size:1.3rem;margin:6px 0 12px;}
+.cf-branch .events{display:flex;flex-direction:column;gap:8px;}
+.cf-event{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:10px 14px;background:var(--abyss);border:1px solid var(--line);font-size:.88rem;}
+.cf-event .yr{font-family:var(--mono);font-size:.74rem;color:var(--dim);}
+.cf-event .what{font-family:var(--sans);}
+.cf-event.changed{border-left:3px solid var(--counter);}
+.cf-summary{margin-top:18px;padding:18px;background:var(--abyss);border-left:3px solid var(--present);font-style:italic;font-family:var(--display);font-size:1.04rem;color:var(--text);}
+
+/* MODULE 4 — BUTTERFLY */
+.bf-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);padding:30px;}
+.bf-input{padding:14px 18px;background:var(--deep);border:1px solid var(--line-strong);color:var(--text);font-family:var(--display);font-size:1.1rem;font-style:italic;outline:none;width:100%;margin-bottom:18px;}
+.bf-cascade{display:flex;flex-direction:column;gap:8px;}
+.bf-step{display:grid;grid-template-columns:80px 80px 1fr 90px;gap:14px;padding:14px 18px;background:var(--deep);border:1px solid var(--line);align-items:center;border-left:3px solid;}
+@media(max-width:780px){.bf-step{grid-template-columns:60px 1fr 80px;gap:8px;}.bf-step > .order{display:none;}}
+.bf-step .order{font-family:var(--mono);font-size:.74rem;color:var(--dim);letter-spacing:.1em;}
+.bf-step .yr{font-family:var(--mono);font-size:.84rem;color:var(--present);}
+.bf-step .what{font-family:var(--display);font-size:1.05rem;}
+.bf-step .mag{font-family:var(--mono);font-size:.84rem;color:var(--future);text-align:right;font-weight:600;}
+.bf-step.s1{border-left-color:var(--past);}
+.bf-step.s2{border-left-color:#7fb6e0;}
+.bf-step.s3{border-left-color:var(--counter);}
+.bf-step.s4{border-left-color:var(--present);}
+.bf-step.s5{border-left-color:#ff9d57;}
+.bf-step.s6{border-left-color:var(--future);}
+.bf-amplifier{margin-top:18px;padding:18px;background:linear-gradient(90deg,rgba(86,230,255,.06),rgba(255,107,157,.06));border:1px solid var(--line-strong);font-family:var(--display);font-size:1.05rem;color:var(--text);text-align:center;font-style:italic;}
+.bf-amplifier b{color:var(--future);font-style:normal;}
+
+/* MODULE 5 — FUTURE */
+.fp-stage{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+@media(max-width:880px){.fp-stage{grid-template-columns:1fr;}}
+.fp-branch{padding:30px;background:var(--abyss);border:1px solid var(--line);border-top:3px solid;display:flex;flex-direction:column;}
+.fp-branch.opt{border-top-color:var(--good);}
+.fp-branch.neu{border-top-color:var(--present);}
+.fp-branch.cat{border-top-color:var(--bad);}
+.fp-branch .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;}
+.fp-branch.opt .tag{color:var(--good);}
+.fp-branch.neu .tag{color:var(--present);}
+.fp-branch.cat .tag{color:var(--bad);}
+.fp-branch h5{font-family:var(--display);font-size:1.6rem;margin:6px 0 14px;}
+.fp-branch .prob{font-family:var(--mono);font-size:.86rem;color:var(--dim);margin-bottom:18px;}
+.fp-branch .prob b{color:var(--present);}
+.fp-branch .timeline{flex:1;display:flex;flex-direction:column;gap:10px;}
+.fp-event-future{padding:10px 14px;background:var(--deep);border:1px solid var(--line);}
+.fp-event-future .yr{font-family:var(--mono);font-size:.74rem;color:var(--present);letter-spacing:.06em;}
+.fp-event-future .what{font-size:.9rem;color:var(--text);margin-top:3px;line-height:1.55;}
+.fp-end{margin-top:18px;padding:14px 16px;background:var(--deep);border-top:1px dashed var(--line);font-family:var(--display);font-size:1.04rem;font-style:italic;color:var(--text);}
+
+/* MODULE 6 — IMPORTANCE RANKING */
+.ir-stage{margin-top:30px;background:var(--abyss);border:1px solid var(--line);padding:30px;}
+.ir-table{display:flex;flex-direction:column;}
+.ir-row{display:grid;grid-template-columns:50px 100px 2fr 100px 110px 110px;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);align-items:center;}
+.ir-row.head{background:var(--deep);font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);}
+.ir-row .rank{font-family:var(--display);font-size:1.6rem;color:var(--present);}
+.ir-row .rank.gold{color:var(--present);font-weight:600;}
+.ir-row .yr{font-family:var(--mono);font-size:.84rem;color:var(--past);}
+.ir-row .name{font-family:var(--display);font-size:1.08rem;}
+.ir-row .name small{display:block;font-family:var(--sans);font-size:.74rem;color:var(--faint);font-style:italic;margin-top:2px;}
+.ir-row .meter{height:6px;background:var(--rim);overflow:hidden;}
+.ir-row .meter div{height:100%;background:var(--present);}
+.ir-row .num{font-family:var(--mono);font-size:.84rem;color:var(--text);text-align:right;}
+.ir-row .num.future{color:var(--future);}
+@media(max-width:880px){
+  .ir-row{grid-template-columns:40px 1fr 80px;}
+  .ir-row > .yr, .ir-row > .meter, .ir-row > .num.future{display:none;}
+  .ir-row.head{display:none;}
+}
+
+/* STRIPS */
+.strip{padding:74px 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--abyss),var(--void));}
+.strip-quote{font-family:var(--display);font-size:clamp(1.7rem,3.4vw,2.6rem);font-style:italic;text-align:center;max-width:980px;margin:0 auto;line-height:1.32;letter-spacing:-.015em;}
+.strip-quote .accent{color:var(--present);font-style:normal;}
+.strip-attr{text-align:center;font-family:var(--mono);font-size:.74rem;color:var(--faint);margin-top:20px;letter-spacing:.16em;text-transform:uppercase;}
+
+footer{padding:74px 32px 36px;border-top:1px solid var(--line);background:var(--abyss);}
+.foot-grid{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px;}
+@media(max-width:740px){.foot-grid{grid-template-columns:1fr 1fr;}}
+.foot-col h5{font-family:var(--mono);font-size:.7rem;color:var(--faint);letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px;}
+.foot-col a{display:block;padding:5px 0;color:var(--dim);font-size:.86rem;transition:color .15s;}
+.foot-col a:hover{color:var(--present);}
+.foot-bot{max-width:1320px;margin:32px auto 0;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:.74rem;color:var(--faint);}
+
+.fadeup{opacity:0;transform:translateY(18px);transition:opacity .8s,transform .8s;}
+.fadeup.in{opacity:1;transform:translateY(0);}
+*::-webkit-scrollbar{width:8px;height:8px;}
+*::-webkit-scrollbar-track{background:var(--void);}
+*::-webkit-scrollbar-thumb{background:var(--rim);border-radius:0;}
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<canvas id="stars"></canvas>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#" class="brand">
+      <div class="brand-mark"><span></span></div>
+      <div class="brand-text" data-en="Time Machine" data-zh="时间机器"></div>
+    </a>
+    <div class="nav-links">
+      <a href="#timeline" data-en="timeline" data-zh="时间线"></a>
+      <a href="#graph" data-en="graph" data-zh="图谱"></a>
+      <a href="#counter" data-en="counterfactual" data-zh="反事实"></a>
+      <a href="#butterfly" data-en="butterfly" data-zh="蝴蝶"></a>
+      <a href="#future" data-en="future" data-zh="未来"></a>
+      <a href="#ranking" data-en="ranking" data-zh="排名"></a>
+    </div>
+    <button class="lang-btn" id="lang-btn">中文</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span data-en="A CAUSAL ENGINE FOR HISTORY, PRESENT & FUTURE" data-zh="一座面向历史、现在与未来的因果引擎"></span>
+    </div>
+    <h1>
+      <span data-en="Time is not a <span class='it'>line</span>.<br>It is a <span class='grad'>graph</span>." data-zh="时间不是一条<span class='it'>线</span>。<br>它是一张<span class='grad'>图</span>。"></span>
+    </h1>
+    <p class="lede">
+      <span data-en="The Time Machine treats time as a <em>structured, navigable, modifiable</em> space — a causal map where every event is a node and every relationship a directed edge. Six modules let you scrub the timeline, trace causes, fork counterfactuals, watch small shocks amplify, project futures, and rank the events that did the most causal work." data-zh="时间机器把时间视为一个<em>结构化、可导航、可修改</em>的空间 —— 一张因果地图，每个事件是节点，每条关系是有向边。六个模块让你滑动时间线、追踪原因、分叉反事实、观察小冲击放大、投射未来、并对承担最多因果工作的事件进行排序。"></span>
+    </p>
+    <div class="cta-row">
+      <a href="#timeline" class="btn btn-pri"><span data-en="Open the timeline" data-zh="打开时间线"></span> →</a>
+      <a href="#counter" class="btn btn-sec"><span data-en="Run a what-if" data-zh="运行假设"></span></a>
+    </div>
+
+    <div class="formula">
+      <div class="label" data-en="THE OPERATING EQUATION" data-zh="运行方程"></div>
+      <div class="eq">State<sub>(t+1)</sub> = <b>CausalPropagation</b>(State<sub>(t)</sub>, Changes)</div>
+      <div class="gloss" data-en="Each moment is a function of the previous moment plus the changes that occurred. Modify a change; the entire downstream rewrites." data-zh="每一时刻都是上一时刻加上所发生变化的函数。修改一个变化，整条下游重写。"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="History is not a <span class='accent'>sequence</span>.<br>It is a <span class='accent'>computation</span> still in progress." data-zh="历史不是一段<span class='accent'>序列</span>。<br>它是一场仍在进行的<span class='accent'>计算</span>。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Time Machine · Premise" data-zh="— 时间机器 · 前提"></p>
+  </div>
+</section>
+
+<!-- MODULE 1 — TIMELINE -->
+<section id="timeline">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 01 · <span data-en="Historical Timeline Engine" data-zh="历史时间线引擎"></span></h4>
+      <h2><span data-en="Zoom across deep time." data-zh="跨越深时间缩放。"></span></h2>
+      <p class="lede"><span data-en="Three zoom levels — <em>Eras</em> (Big Bang → 2026), <em>Centuries</em> (1500 → 2025), <em>Decades</em> (1900 → 2025). Click any node for full detail: scientific basis, key consequences, related events you can jump to." data-zh="三种缩放级别 —— <em>纪元</em>（大爆炸 → 2026）、<em>世纪</em>（1500 → 2025）、<em>十年</em>（1900 → 2025）。点击任意节点查看完整详情：科学基础、关键后果、可跳转的相关事件。"></span></p>
+    </div>
+
+    <div class="tl-stage">
+      <div class="tl-zoom" id="tl-zoom"></div>
+      <div class="tl-track" id="tl-track"></div>
+      <div class="tl-detail" id="tl-detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 2 — GRAPH -->
+<section id="graph" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 02 · <span data-en="Causal Graph System" data-zh="因果图谱系统"></span></h4>
+      <h2><span data-en="Trace backward. Trace forward." data-zh="向后追溯。向前追踪。"></span></h2>
+      <p class="lede"><span data-en="A graph of 24 pivotal events. Each node lists its causes (why it happened) and its effects (what it caused). Click any cause or effect in the side panel to jump to that node — the entire web of causation is one click away in either direction." data-zh="24 个关键事件的图谱。每个节点列出其原因（为何发生）与效应（造成了什么）。点击侧栏中的任意原因或效应即可跳转到该节点 —— 整张因果网在任一方向都只需一次点击。"></span></p>
+    </div>
+
+    <div class="cg-stage">
+      <div class="cg-canvas">
+        <svg id="cg-svg" viewBox="0 0 600 580" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="cg-info" id="cg-info"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 3 — COUNTERFACTUAL -->
+<section id="counter">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 03 · <span data-en="Counterfactual Simulator" data-zh="反事实模拟器"></span></h4>
+      <h2><span data-en="The world that did not happen." data-zh="未曾发生的那个世界。"></span></h2>
+      <p class="lede"><span data-en="Type a what-if (or pick one). The simulator splits history into two parallel columns — the actual timeline you inherited, and the counterfactual one where the change took. Each shows 6-8 follow-on events with the diverged details bolded. Forks compound." data-zh="输入一个假设（或选择一个）。模拟器将历史分成两列 —— 你所继承的真实时间线，与那次改变发生后的反事实时间线。各显示 6-8 个后续事件，分叉细节高亮。分叉会复合。"></span></p>
+    </div>
+
+    <div class="cf-stage">
+      <div class="cf-controls">
+        <input type="text" id="cf-input" class="cf-input" placeholder="What if..." data-en-placeholder="What if... (e.g. the Library of Alexandria never burned)" data-zh-placeholder="如果...（如：亚历山大图书馆从未被烧毁）">
+        <button class="btn btn-pri" id="cf-run"><span data-en="Fork timeline" data-zh="分叉时间线"></span> →</button>
+      </div>
+      <div class="cf-presets" id="cf-presets"></div>
+      <div class="cf-fork" id="cf-fork"></div>
+      <div class="cf-summary" id="cf-summary"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="A small <span class='accent'>change</span> at the right moment<br>is a different <span class='accent'>century</span>." data-zh="在正确时刻的一次微小<span class='accent'>改变</span>，<br>就是另一个<span class='accent'>世纪</span>。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Time Machine · Postulate IV" data-zh="— 时间机器 · 公设四"></p>
+  </div>
+</section>
+
+<!-- MODULE 4 — BUTTERFLY -->
+<section id="butterfly">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 04 · <span data-en="Butterfly Effect Engine" data-zh="蝴蝶效应引擎"></span></h4>
+      <h2><span data-en="Watch a small shock amplify." data-zh="观察小冲击如何放大。"></span></h2>
+      <p class="lede"><span data-en="Pick a small initial perturbation. The engine cascades it through 6 generations of consequence — each step amplified by the social and technological coupling of the era. The magnitude column is in approximate "lives changed" — log scale. The amplification is rarely linear." data-zh="选择一个微小的初始扰动。引擎沿 6 代后果级联展开 —— 每一步被时代的社会与技术耦合放大。幅度列以近似"被改变生命数"表示 —— 对数尺度。放大很少是线性的。"></span></p>
+    </div>
+
+    <div class="bf-stage">
+      <select id="bf-input" class="bf-input">
+        <option value="0" data-en="A monk in 1408 doesn't copy a particular Greek manuscript" data-zh="1408 年一位修士没有抄写某希腊抄本"></option>
+        <option value="1" data-en="A teenager declines to take a coding class in 1976" data-zh="1976 年一位青少年拒绝参加一节编程课"></option>
+        <option value="2" data-en="A specific kind of wheat grain mutates in 9000 BCE" data-zh="公元前 9000 年某种小麦发生突变"></option>
+        <option value="3" data-en="A doctor washes hands before delivering babies, 1847" data-zh="1847 年一位医生在接生前洗手"></option>
+        <option value="4" data-en="A sailor turns south instead of west, 1492" data-zh="1492 年一位水手向南而非向西转舵"></option>
+      </select>
+      <div class="bf-cascade" id="bf-cascade"></div>
+      <div class="bf-amplifier" id="bf-amp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULE 5 — FUTURE -->
+<section id="future" style="background:linear-gradient(180deg,var(--void),var(--abyss),var(--void));">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 05 · <span data-en="Future Projection System" data-zh="未来投射系统"></span></h4>
+      <h2><span data-en="Three timelines we might inherit." data-zh="我们可能继承的三条时间线。"></span></h2>
+      <p class="lede"><span data-en="From 2026 to 2126, three plausible futures generated by the same generative engine — only the assumed coordination capacity of humanity changes between them. Optimistic: high. Neutral: middling. Catastrophic: collapse. Each branch shows 6 anchor events and the implied end state." data-zh="从 2026 到 2126，由同一生成引擎产出的三条合理未来 —— 它们之间只是改变了人类被假定的协调能力。乐观：高。中性：中等。灾难：崩塌。每条分支显示 6 个锚点事件与所暗示的终态。"></span></p>
+    </div>
+
+    <div class="fp-stage" id="fp-stage"></div>
+  </div>
+</section>
+
+<!-- MODULE 6 — RANKING -->
+<section id="ranking">
+  <div class="wrap">
+    <div class="section-head">
+      <h4>Module 06 · <span data-en="Causal Importance Ranking" data-zh="因果重要性排名"></span></h4>
+      <h2><span data-en="The events that did the most work." data-zh="承担最多工作的事件。"></span></h2>
+      <p class="lede"><span data-en="Importance = total downstream lives affected × duration of effect × counterfactual robustness (would the world have produced it anyway?). The list is not "biggest events" — it's "highest causal leverage." Some surprises." data-zh="重要性 = 受影响的下游生命总数 × 效应持续时间 × 反事实稳健性（世界是否最终也会产生它？）。这不是"最大事件"列表 —— 而是"最高因果杠杆"。会有意外。"></span></p>
+    </div>
+
+    <div class="ir-stage">
+      <div class="ir-table" id="ir-table"></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip">
+  <div class="wrap">
+    <p class="strip-quote">
+      <span data-en="To <span class='accent'>understand</span> the future,<br>compute the <span class='accent'>causality</span> of the past." data-zh="要<span class='accent'>理解</span>未来，<br>请计算过去的<span class='accent'>因果性</span>。"></span>
+    </p>
+    <p class="strip-attr" data-en="— Time Machine · Coda" data-zh="— 时间机器 · 尾声"></p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="brand-mark"><span></span></div>
+        <div class="brand-text" data-en="Time Machine" data-zh="时间机器"></div>
+      </div>
+      <p style="color:var(--dim);font-size:.92rem;max-width:320px;line-height:1.7;" data-en="A causal engine for history, present, and future. Part of the Psyverse portfolio — instruments for thinking at planetary scale." data-zh="一座面向历史、现在与未来的因果引擎。Psyverse 矩阵的一员 —— 面向行星尺度思考的工具。"></p>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Modules" data-zh="模块"></h5>
+      <a href="#timeline" data-en="Timeline" data-zh="时间线"></a>
+      <a href="#graph" data-en="Causal Graph" data-zh="因果图谱"></a>
+      <a href="#counter" data-en="Counterfactual" data-zh="反事实"></a>
+      <a href="#butterfly" data-en="Butterfly Effect" data-zh="蝴蝶效应"></a>
+      <a href="#future" data-en="Future Projection" data-zh="未来投射"></a>
+      <a href="#ranking" data-en="Importance Ranking" data-zh="重要性排名"></a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Sister Sites" data-zh="姊妹站点"></h5>
+      <a href="https://meaning.psyverse.fun" data-en="Meaning Engine" data-zh="意义引擎"></a>
+      <a href="https://attention.psyverse.fun" data-en="Attention OS" data-zh="注意力 OS"></a>
+      <a href="https://truth.psyverse.fun" data-en="Truth Engine" data-zh="真理引擎"></a>
+      <a href="https://reality.psyverse.fun" data-en="Reality Explorer" data-zh="现实解析器"></a>
+    </div>
+    <div class="foot-col">
+      <h5 data-en="Network" data-zh="网络"></h5>
+      <a href="https://psyverse.fun">Psyverse</a>
+      <a href="https://github.com/gewenbo888/time-machine">GitHub</a>
+      <a href="mailto:gewenbo84@gmail.com">Contact</a>
+    </div>
+  </div>
+  <div class="foot-bot">
+    <span>© 2026 Psyverse · Time Machine</span>
+    <span data-en="Built by Gewenbo · v1.0" data-zh="Gewenbo 制作 · v1.0"></span>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════ DATA ════════════════════════ */
+
+const TL_LEVELS = {
+  era: [
+    { t:'13.8 Gya', tZh:'138 亿年前', name:{en:'Big Bang', zh:'大爆炸'}, when:{en:'13.8 billion years ago', zh:'138 亿年前'},
+      epoch:{en:'Spacetime begins', zh:'时空开始'},
+      desc:{en:'A single point of unimaginable density unfolds. Within seconds, the four fundamental forces split. Within minutes, the lightest nuclei form.', zh:'一个难以想象的密度奇点展开。数秒内四种基本力分离。数分钟内最轻的原子核形成。'},
+      causes:{en:['Initial conditions of the universe (unknown)'], zh:['宇宙的初始条件（未知）']},
+      effects:{en:['First atoms (380 kyr)','First stars (400 Myr)','Galaxies form'], zh:['第一原子（38 万年）','第一恒星（4 亿年）','星系形成']},
+      related:['atoms','stars'] },
+    { t:'380 kya', tZh:'38 万年后', name:{en:'First Atoms', zh:'第一原子'}, when:{en:'~380,000 years after Big Bang', zh:'大爆炸后约 38 万年'},
+      epoch:{en:'Universe becomes transparent', zh:'宇宙变得透明'},
+      desc:{en:'Electrons combine with nuclei. Light decouples from matter. The cosmic microwave background is released — a snapshot we still see today.', zh:'电子与原子核结合。光与物质解耦。宇宙微波背景被释放 —— 一份我们至今仍能看见的快照。'},
+      causes:{en:['Universe cools below 3000 K','Recombination becomes thermodynamically favored'], zh:['宇宙冷却至 3000K 以下','复合在热力学上有利']},
+      effects:{en:['CMB observable today','Stars can now form','Chemistry becomes possible'], zh:['CMB 至今可观测','恒星可以形成','化学成为可能']},
+      related:['bigbang','life'] },
+    { t:'3.7 Gya', tZh:'37 亿年前', name:{en:'First Life', zh:'第一缕生命'}, when:{en:'3.7 billion years ago', zh:'37 亿年前'},
+      epoch:{en:'Self-replicating chemistry', zh:'自复制化学'},
+      desc:{en:'Likely RNA-like molecules in deep-sea vents or shallow tidal pools. The first cells were probably chemoautotrophs. Life has not stopped replicating since.', zh:'可能是深海热液口或浅潮池中的类 RNA 分子。第一批细胞或为化能自养。生命此后从未停止复制。'},
+      causes:{en:['Liquid water on early Earth','Energy gradients (hydrothermal)','Right concentration of organics'], zh:['早期地球的液态水','能量梯度（热液）','有机物的合适浓度']},
+      effects:{en:['LUCA — last common ancestor','Photosynthesis evolves','Great Oxygenation Event'], zh:['LUCA — 最近共同祖先','光合作用演化','大氧化事件']},
+      related:['atoms','sapiens'] },
+    { t:'300 kya', tZh:'30 万年前', name:{en:'Sapiens Emerges', zh:'智人出现'}, when:{en:'300,000 years ago', zh:'30 万年前'},
+      epoch:{en:'A primate begins to ask why', zh:'一只灵长类开始问为什么'},
+      desc:{en:'Homo sapiens appears in Africa. Brain volume reaches modern range. Symbolic thought, language, and cooperative violence become tools.', zh:'智人在非洲出现。脑容量达现代水平。象征思维、语言、协同暴力成为工具。'},
+      causes:{en:['Brain enlargement over 2 Myr','Climate variability in East Africa','Tool-use selection pressure'], zh:['200 万年内的脑容量增长','东非气候多变','工具使用的选择压力']},
+      effects:{en:['Behavioral modernity (~70 kya)','Out-of-Africa migrations','Replacement of Neanderthals'], zh:['行为现代性（约 7 万年前）','走出非洲','取代尼安德特人']},
+      related:['life','agri'] },
+    { t:'12 kya', tZh:'1.2 万年前', name:{en:'Agriculture', zh:'农业'}, when:{en:'12,000 years ago', zh:'1.2 万年前'},
+      epoch:{en:'We grow the future on purpose', zh:'我们有意种植未来'},
+      desc:{en:'Domestication of wheat, rice, maize. Sedentism. Surplus calories enable specialization, bureaucracy, religion, mathematics.', zh:'小麦、水稻、玉米被驯化。定居生活。卡路里盈余支撑专业化、官僚制、宗教、数学。'},
+      causes:{en:['Holocene climate stability','Selection pressure on wild grains','Population pressure'], zh:['全新世气候稳定','野生谷物的选择压力','人口压力']},
+      effects:{en:['First cities','Writing emerges (3200 BCE)','States, money, religion'], zh:['第一批城市','文字出现（公元前 3200 年）','国家、货币、宗教']},
+      related:['sapiens','industrial'] },
+    { t:'1750', tZh:'1750', name:{en:'Industrial Revolution', zh:'工业革命'}, when:{en:'~1750 onward', zh:'约 1750 年起'},
+      epoch:{en:'Energy stops being scarce', zh:'能量不再稀缺'},
+      desc:{en:'Steam engines convert fossil sunlight (coal) into mechanical work. Energy per capita explodes. Population, lifespan, literacy all rise. So does atmospheric CO₂.', zh:'蒸汽机将化石阳光（煤）转化为机械功。人均能耗暴增。人口、寿命、识字率同步上升。大气 CO₂ 也是。'},
+      causes:{en:['Newcomen + Watt steam engines','Coal availability','Capital accumulation','Property rights'], zh:['Newcomen + Watt 蒸汽机','煤炭可得','资本积累','产权']},
+      effects:{en:['Modern factory system','Demographic transition','Climate change begins'], zh:['现代工厂体系','人口转型','气候变化开始']},
+      related:['agri','digital'] },
+    { t:'1947', tZh:'1947', name:{en:'Digital Era', zh:'数字时代'}, when:{en:'1947 onward', zh:'1947 年起'},
+      epoch:{en:'Information becomes infrastructure', zh:'信息成为基础设施'},
+      desc:{en:'Transistor at Bell Labs (1947). Internet protocol (1983). Web (1991). Smartphone (2007). LLMs (2020s). 5+ B minds connected in 80 years.', zh:'贝尔实验室的晶体管（1947）。互联网协议（1983）。万维网（1991）。智能手机（2007）。大语言模型（2020 年代）。80 年内 50 亿以上心智被连接。'},
+      causes:{en:['Quantum mechanics','WWII research','Cold War R&D race','Capital flow to silicon'], zh:['量子力学','二战研究','冷战研发竞赛','资本涌向硅基']},
+      effects:{en:['Planetary nervous system','AI emerges','Attention as scarce resource'], zh:['行星神经系统','AI 涌现','注意力成为稀缺资源']},
+      related:['industrial','now'] },
+    { t:'2026', tZh:'2026', name:{en:'The Hinge', zh:'转折之年'}, when:{en:'Now', zh:'现在'},
+      epoch:{en:'You are reading this here', zh:'你正在这里阅读'},
+      desc:{en:'Climate destabilization, AI takeoff, demographic transition, biotech maturity all converge in a single decade. The species faces decisions whose consequences propagate for centuries.', zh:'气候失稳、AI 起飞、人口转型、生物技术成熟，全部在同一个十年汇合。物种面临的抉择将影响延续数百年。'},
+      causes:{en:['Compute scaling','Climate trajectory','Aging populations','Capital concentration'], zh:['算力扩展','气候轨迹','人口老化','资本集中']},
+      effects:{en:['(unknown — this is the choice point)'], zh:['（未知 —— 此为抉择点）']},
+      related:['digital'] },
+  ],
+  century: [
+    { t:'1500', tZh:'1500', name:{en:'Printing reshapes Europe', zh:'印刷重塑欧洲'}, when:{en:'1500-1550', zh:'1500-1550'},
+      epoch:{en:'Knowledge becomes mass', zh:'知识成为大众的'},
+      desc:{en:'Gutenberg\'s press matures. Books cheap. Literacy rises. Reformation possible — Luther\'s 95 Theses (1517) spread in months instead of decades.', zh:'古腾堡印刷机成熟。书籍便宜。识字率上升。宗教改革成为可能 —— 路德的 95 条论纲（1517）在数月内而非数十年传遍。'},
+      causes:{en:['Movable type','Cheap paper','Vernacular literacy demand'], zh:['活字','便宜的纸','母语识字需求']},
+      effects:{en:['Reformation','Scientific Revolution','Protestant Europe'], zh:['宗教改革','科学革命','新教欧洲']},
+      related:['1600','1700'] },
+    { t:'1600', tZh:'1600', name:{en:'Scientific Revolution', zh:'科学革命'}, when:{en:'1600-1700', zh:'1600-1700'},
+      epoch:{en:'Empiricism wins', zh:'经验主义胜出'},
+      desc:{en:'Galileo, Newton, Boyle, Hooke. Mathematics replaces theology as the primary epistemic authority for the natural world. The method becomes self-improving.', zh:'伽利略、牛顿、波义耳、胡克。数学取代神学，成为关于自然世界的主要认识权威。方法本身变得可自我改进。'},
+      causes:{en:['Printing press','Protestant skepticism','Patronage','Trade with Asia (instruments, math)'], zh:['印刷机','新教式怀疑','赞助','与亚洲贸易（仪器、数学）']},
+      effects:{en:['Industrial Revolution','Modern medicine','Global navigation'], zh:['工业革命','现代医学','全球航海']},
+      related:['1500','1700'] },
+    { t:'1700', tZh:'1700', name:{en:'Industrial Revolution', zh:'工业革命'}, when:{en:'1700-1800', zh:'1700-1800'},
+      epoch:{en:'Energy stops being scarce', zh:'能量不再稀缺'},
+      desc:{en:'Steam, then iron, then railways. Britain first; Western Europe within a generation. Per-capita energy use jumps 5×. Population begins exponential climb.', zh:'蒸汽、然后是铁、然后是铁路。英国首先；西欧在一代人内跟上。人均能耗跃增 5 倍。人口开始指数攀升。'},
+      causes:{en:['Scientific Revolution','Coal','Property law','Capital markets'], zh:['科学革命','煤炭','产权法','资本市场']},
+      effects:{en:['Climate change','Modernity','Imperialism scales up'], zh:['气候变化','现代性','帝国主义扩大']},
+      related:['1600','1800'] },
+    { t:'1800', tZh:'1800', name:{en:'Long 19th century', zh:'漫长的 19 世纪'}, when:{en:'1800-1914', zh:'1800-1914'},
+      epoch:{en:'Modernity globalizes', zh:'现代性全球化'},
+      desc:{en:'Telegraph, electricity, internal combustion, germ theory, Darwin, Marx, mass schooling, mass conscription. Almost every modern institution gets its working form.', zh:'电报、电力、内燃机、细菌理论、达尔文、马克思、大众教育、义务兵役。几乎每一种现代制度都得到其可运行形态。'},
+      causes:{en:['Industrial Revolution','Empires','Coal → oil transition'], zh:['工业革命','帝国','煤 → 石油过渡']},
+      effects:{en:['World Wars','Decolonization','Welfare states'], zh:['世界大战','去殖民化','福利国家']},
+      related:['1700','1900'] },
+    { t:'1900', tZh:'1900', name:{en:'Short 20th century', zh:'短暂的 20 世纪'}, when:{en:'1914-1991', zh:'1914-1991'},
+      epoch:{en:'Industrial death + recovery', zh:'工业死亡与复苏'},
+      desc:{en:'Two world wars, the Holocaust, nuclear weapons, the Cold War, decolonization, the welfare state, antibiotics, the contraceptive pill, the moon landing. The most violent and the most utopian century.', zh:'两次世界大战、大屠杀、核武器、冷战、去殖民化、福利国家、抗生素、避孕药、登月。最暴力也最乌托邦的世纪。'},
+      causes:{en:['Industrial overproduction','Imperial collapse','Ideological systems'], zh:['工业过剩生产','帝国崩塌','意识形态体系']},
+      effects:{en:['UN system','Global trade','Digital era'], zh:['联合国体系','全球贸易','数字时代']},
+      related:['1800','2000'] },
+    { t:'2000', tZh:'2000', name:{en:'Internet century', zh:'互联网世纪'}, when:{en:'1991-now', zh:'1991-至今'},
+      epoch:{en:'Cognition becomes planetary', zh:'认知成为行星级'},
+      desc:{en:'Web, mobile, social media, smartphones, cloud, LLMs. 5 billion minds connected. Attention becomes the scarcest commodity. Democracy stress-tests itself.', zh:'万维网、移动、社交媒体、智能手机、云、大语言模型。50 亿心智被连接。注意力成为最稀缺商品。民主进入压力测试。'},
+      causes:{en:['Transistor + cheap silicon','TCP/IP','Capital flow to software'], zh:['晶体管 + 便宜硅基','TCP/IP','资本流向软件']},
+      effects:{en:['AI takeoff','Climate decisions','Multipolar order'], zh:['AI 起飞','气候抉择','多极秩序']},
+      related:['1900'] },
+  ],
+  decade: [
+    { t:'1900', tZh:'1900', name:{en:'Pre-WWI Europe', zh:'一战前夕的欧洲'}, when:{en:'1900-1914', zh:'1900-1914'},
+      epoch:{en:'Belle Époque illusions', zh:'美好时代的幻觉'},
+      desc:{en:'Telegraphic globalization. Liberal optimism peaks. Vienna, Paris, London, Berlin assume progress is permanent. The trip-wire is set.', zh:'电报全球化。自由乐观达顶峰。维也纳、巴黎、伦敦、柏林假定进步永恒。绊索已就位。'},
+      causes:{en:['Long 19th-century stability','Imperial competition','Naval arms race'], zh:['漫长的 19 世纪稳定','帝国竞争','海军军备竞赛']},
+      effects:{en:['WWI begins (1914)','Russian Revolution (1917)','End of empires'], zh:['一战爆发（1914）','俄国革命（1917）','帝国终结']},
+      related:['1910','1920'] },
+    { t:'1910', tZh:'1910', name:{en:'WWI & Russian Revolution', zh:'一战与俄国革命'}, when:{en:'1914-1919', zh:'1914-1919'},
+      epoch:{en:'The 19th century dies', zh:'19 世纪死去'},
+      desc:{en:'Industrial slaughter. 16 million dead. Romanov, Habsburg, Ottoman, Hohenzollern empires fall. The Bolshevik state emerges. Versailles sets the next war\'s terms.', zh:'工业化屠杀。1600 万人死亡。罗曼诺夫、哈布斯堡、奥斯曼、霍亨索伦帝国倾覆。布尔什维克国家出现。凡尔赛为下一场战争定下条款。'},
+      causes:{en:['Alliance webs','Industrial production capacity','Imperial collapse'], zh:['联盟网络','工业产能','帝国崩塌']},
+      effects:{en:['Soviet Union','Weimar republic','League of Nations'], zh:['苏联','魏玛共和国','国际联盟']},
+      related:['1900','1930'] },
+    { t:'1930', tZh:'1930', name:{en:'Depression & WWII', zh:'大萧条与二战'}, when:{en:'1929-1945', zh:'1929-1945'},
+      epoch:{en:'Industrial death, redux', zh:'工业死亡 · 第二幕'},
+      desc:{en:'Great Depression triggers fascist responses. WWII kills 70 million. Holocaust. Atomic bomb. Fall of European empires. UN, IMF, World Bank emerge from ashes.', zh:'大萧条触发法西斯回应。二战导致 7000 万人死亡。大屠杀。原子弹。欧洲帝国崩塌。联合国、IMF、世界银行从灰烬中诞生。'},
+      causes:{en:['Versailles terms','Gold standard','Stock market crash 1929'], zh:['凡尔赛条款','金本位','1929 股市崩盘']},
+      effects:{en:['Cold War','Decolonization','Nuclear age'], zh:['冷战','去殖民化','核时代']},
+      related:['1910','1950'] },
+    { t:'1950', tZh:'1950', name:{en:'Cold War + boom', zh:'冷战 + 繁荣'}, when:{en:'1945-1973', zh:'1945-1973'},
+      epoch:{en:'Postwar acceleration', zh:'战后加速'},
+      desc:{en:'Marshall Plan rebuilds Europe. Suburbs, TV, antibiotics, civil rights, decolonization, contraceptive pill, moon landing. Per-capita GDP doubles in many places.', zh:'马歇尔计划重建欧洲。郊区、电视、抗生素、民权、去殖民化、避孕药、登月。许多地方人均 GDP 翻倍。'},
+      causes:{en:['WWII industrial capacity','Bretton Woods','Cheap oil','Population growth'], zh:['二战工业产能','布雷顿森林','便宜石油','人口增长']},
+      effects:{en:['Stagflation 1970s','Computer revolution','Consumer culture'], zh:['1970 年代滞胀','计算机革命','消费文化']},
+      related:['1930','1980'] },
+    { t:'1980', tZh:'1980', name:{en:'Globalization era', zh:'全球化时代'}, when:{en:'1980-2008', zh:'1980-2008'},
+      epoch:{en:'Capital flows freely', zh:'资本自由流动'},
+      desc:{en:'Reagan/Thatcher deregulation. China opens. USSR falls (1991). EU forms. WTO. Internet commercializes. China and India lift a billion out of poverty. Inequality within nations climbs.', zh:'里根/撒切尔解除管制。中国开放。苏联解体（1991）。欧盟成型。世贸。互联网商业化。中国与印度让十亿人脱贫。各国内部不平等攀升。'},
+      causes:{en:['Cold War end','Containerization','Internet emergence','Financial deregulation'], zh:['冷战结束','集装箱化','互联网出现','金融解除管制']},
+      effects:{en:['2008 crash','Populist backlash','China rise'], zh:['2008 崩盘','民粹反弹','中国崛起']},
+      related:['1950','2010'] },
+    { t:'2010', tZh:'2010', name:{en:'Smartphone & populism', zh:'智能手机与民粹'}, when:{en:'2008-2020', zh:'2008-2020'},
+      epoch:{en:'Trust fractures', zh:'信任破裂'},
+      desc:{en:'Smartphone universalizes (2010). Arab Spring. Brexit. Trump. Hong Kong. Trade war. Pandemic (2020). Climate moves from periphery to center of politics. AI capability begins to alarm experts.', zh:'智能手机普及（2010）。阿拉伯之春。脱欧。特朗普。香港。贸易战。瘟疫（2020）。气候从边缘移至政治核心。AI 能力开始让专家警觉。'},
+      causes:{en:['2008 financial crisis','Algorithmic media','Demographic shifts'], zh:['2008 金融危机','算法媒体','人口结构变化']},
+      effects:{en:['Compute scaling','AI takeoff begins','Climate emergency'], zh:['算力扩展','AI 起飞开始','气候紧急']},
+      related:['1980','2020'] },
+    { t:'2020', tZh:'2020', name:{en:'AI takeoff + the Hinge', zh:'AI 起飞 + 转折点'}, when:{en:'2020-2026', zh:'2020-2026'},
+      epoch:{en:'You are here', zh:'你在此处'},
+      desc:{en:'COVID. ChatGPT (2022). Gulf-state AI capital. Climate trajectory locks. Demographic transition crosses threshold. Multipolar order forms. Decisions made now compound for centuries.', zh:'新冠。ChatGPT（2022）。海湾国家 AI 资本。气候轨迹锁定。人口转型跨过阈值。多极秩序形成。此刻的决定将复合数百年。'},
+      causes:{en:['Compute × data × algorithms','Pandemic disruption','Geopolitical realignment'], zh:['算力 × 数据 × 算法','疫情冲击','地缘政治重组']},
+      effects:{en:['Decisions made now compound for centuries.', 'Eventually: a 22nd century of one of three flavors.'], zh:['此刻决定将复合数百年','最终：三种中的一种 22 世纪。']},
+      related:['2010'] },
+  ],
+};
+
+const CG_NODES = [
+  { id:'fire', x:80, y:60, era:'prehistory', name:{en:'Fire control', zh:'用火'}, when:{en:'1.5 Mya', zh:'150 万年前'},
+    desc:{en:'Hominins begin controlling fire. Cooked food doubles caloric availability — brain growth becomes thermodynamically possible.', zh:'人科开始控制火。煮熟食物使可获得卡路里翻倍 —— 脑容量增长在热力学上成为可能。'},
+    causes:[], effects:['lang','agri'] },
+  { id:'lang', x:200, y:90, era:'prehistory', name:{en:'Language', zh:'语言'}, when:{en:'~100 kya', zh:'约 10 万年前'},
+    desc:{en:'Recursive grammar emerges. Two minds can share one thought. Cumulative culture begins.', zh:'递归语法出现。两个心智能共享一个念头。累积文化开始。'},
+    causes:['fire'], effects:['agri','writing','print'] },
+  { id:'agri', x:340, y:60, era:'civ', name:{en:'Agriculture', zh:'农业'}, when:{en:'12 kya', zh:'1.2 万年前'},
+    desc:{en:'Domestication of grains. Surplus calories enable cities, specialization, bureaucracy.', zh:'谷物驯化。卡路里盈余催生城市、专业化、官僚制。'},
+    causes:['fire','lang'], effects:['writing','state'] },
+  { id:'writing', x:480, y:90, era:'civ', name:{en:'Writing', zh:'文字'}, when:{en:'~3200 BCE', zh:'约公元前 3200 年'},
+    desc:{en:'Cuneiform in Sumer. Records persist beyond living memory. Civilization becomes possible across generations.', zh:'苏美尔楔形文字。记录跨越活人记忆。文明跨代成为可能。'},
+    causes:['lang','agri'], effects:['state','print','science'] },
+  { id:'state', x:200, y:170, era:'civ', name:{en:'The state', zh:'国家'}, when:{en:'~3000 BCE', zh:'约公元前 3000 年'},
+    desc:{en:'A monopoly on violence over a defined territory, with bureaucracy. Larger-scale coordination than the tribe.', zh:'对一片确定领土上的暴力垄断，配以官僚制。超越部落的大规模协调。'},
+    causes:['agri','writing'], effects:['empire','science','industry']},
+  { id:'print', x:90, y:230, era:'modern', name:{en:'Printing press', zh:'印刷机'}, when:{en:'1440', zh:'1440'},
+    desc:{en:'Gutenberg. Books cheap. Literacy rises. Information disintermediation begins.', zh:'古腾堡。书籍便宜。识字率上升。信息去中介化开始。'},
+    causes:['writing','lang'], effects:['reform','science'] },
+  { id:'reform', x:90, y:330, era:'modern', name:{en:'Reformation', zh:'宗教改革'}, when:{en:'1517', zh:'1517'},
+    desc:{en:'Luther\'s 95 Theses. Without printing, a local complaint; with it, a continent-shaking schism.', zh:'路德的 95 条论纲。无印刷术，是本地抱怨；有了它，是震动整片大陆的分裂。'},
+    causes:['print'], effects:['enlight','industry'] },
+  { id:'science', x:340, y:230, era:'modern', name:{en:'Scientific Revolution', zh:'科学革命'}, when:{en:'1600s', zh:'17 世纪'},
+    desc:{en:'Galileo, Newton. Math replaces theology as authority on the natural world. Self-improving method.', zh:'伽利略、牛顿。数学取代神学，成为自然世界的权威。可自我改进的方法。'},
+    causes:['print','writing','state'], effects:['enlight','industry','medicine'] },
+  { id:'enlight', x:200, y:340, era:'modern', name:{en:'Enlightenment', zh:'启蒙'}, when:{en:'1700s', zh:'18 世纪'},
+    desc:{en:'Reason as principle of legitimacy. Constitutions, rights, sciences of politics.', zh:'以理性作为合法性原则。宪法、权利、政治科学。'},
+    causes:['reform','science'], effects:['revolutions','industry']},
+  { id:'industry', x:480, y:280, era:'modern', name:{en:'Industrial Revolution', zh:'工业革命'}, when:{en:'1760-1840', zh:'1760-1840'},
+    desc:{en:'Steam engines. Energy stops being scarce. Per-capita output explodes.', zh:'蒸汽机。能量不再稀缺。人均产出暴增。'},
+    causes:['science','reform','state'], effects:['empire','climate','democracy','medicine'] },
+  { id:'revolutions', x:90, y:430, era:'modern', name:{en:'Atlantic revolutions', zh:'大西洋革命'}, when:{en:'1776/1789', zh:'1776/1789'},
+    desc:{en:'American + French revolutions. Modern democratic and republican forms enter the playbook.', zh:'美国+法国革命。现代民主与共和形式进入剧本。'},
+    causes:['enlight'], effects:['democracy']},
+  { id:'empire', x:340, y:380, era:'modern', name:{en:'High imperialism', zh:'高度帝国主义'}, when:{en:'1850-1914', zh:'1850-1914'},
+    desc:{en:'European powers carve up Africa, Asia. Industrial weapons let small forces hold huge populations.', zh:'欧洲列强瓜分非洲、亚洲。工业武器让小部队控制庞大人口。'},
+    causes:['industry','state'], effects:['ww1','decolonization']},
+  { id:'medicine', x:480, y:380, era:'modern', name:{en:'Modern medicine', zh:'现代医学'}, when:{en:'1850-1950', zh:'1850-1950'},
+    desc:{en:'Germ theory, antibiotics, vaccines, anesthesia. Lifespan doubles.', zh:'细菌理论、抗生素、疫苗、麻醉。寿命翻倍。'},
+    causes:['science','industry'], effects:['demographic','climate']},
+  { id:'climate', x:90, y:530, era:'now', name:{en:'Climate destabilization', zh:'气候失稳'}, when:{en:'1850→', zh:'1850→'},
+    desc:{en:'Cumulative CO₂ from industrialization passes 1.4°C above 1850 by 2024. Trajectory now locked-in for centuries.', zh:'工业化以来的累积 CO₂ 到 2024 年使温度比 1850 年高 1.4°C。轨迹现已被锁定数个世纪。'},
+    causes:['industry','medicine'], effects:['hinge']},
+  { id:'ww1', x:200, y:480, era:'modern', name:{en:'WWI', zh:'一战'}, when:{en:'1914-1918', zh:'1914-1918'},
+    desc:{en:'Industrial slaughter. End of European empires. Versailles sets the next war\'s terms.', zh:'工业屠杀。欧洲帝国终结。凡尔赛为下一场战争定下条款。'},
+    causes:['empire'], effects:['ww2','soviet']},
+  { id:'soviet', x:340, y:480, era:'modern', name:{en:'Soviet Union', zh:'苏联'}, when:{en:'1917-1991', zh:'1917-1991'},
+    desc:{en:'Bolshevik revolution. State-socialist alternative shapes 20th-century geopolitics for 70 years.', zh:'布尔什维克革命。国家社会主义另类方案塑造 20 世纪地缘政治 70 年。'},
+    causes:['ww1'], effects:['ww2','coldwar']},
+  { id:'ww2', x:200, y:560, era:'modern', name:{en:'WWII', zh:'二战'}, when:{en:'1939-1945', zh:'1939-1945'},
+    desc:{en:'Industrial death + Holocaust. Atomic bomb. UN system, Bretton Woods emerge from ashes.', zh:'工业死亡 + 大屠杀。原子弹。联合国体系、布雷顿森林从灰烬中诞生。'},
+    causes:['ww1','soviet'], effects:['coldwar','democracy']},
+  { id:'coldwar', x:340, y:580, era:'modern', name:{en:'Cold War', zh:'冷战'}, when:{en:'1945-1991', zh:'1945-1991'},
+    desc:{en:'US-USSR rivalry. Massive R&D, including space, computing, internet. Ends with USSR collapse.', zh:'美苏对抗。巨额研发，包括太空、计算、互联网。以苏联崩塌告终。'},
+    causes:['soviet','ww2'], effects:['internet','globalization']},
+  { id:'internet', x:480, y:480, era:'now', name:{en:'Internet', zh:'互联网'}, when:{en:'1969→', zh:'1969→'},
+    desc:{en:'TCP/IP (1983), web (1991), mobile (2007), social (2010s), AI (2020s). Planetary nervous system.', zh:'TCP/IP（1983）、网（1991）、移动（2007）、社交（2010s）、AI（2020s）。行星神经系统。'},
+    causes:['coldwar','science'], effects:['ai','hinge']},
+  { id:'demographic', x:480, y:560, era:'now', name:{en:'Demographic transition', zh:'人口转型'}, when:{en:'1900→', zh:'1900→'},
+    desc:{en:'Mortality drops first; fertility follows decades later. Global population peaks ~2080 then declines.', zh:'死亡率先下降；几十年后生育率跟上。全球人口约 2080 年达峰随后下降。'},
+    causes:['medicine','industry'], effects:['hinge']},
+  { id:'globalization', x:90, y:600, era:'now', name:{en:'Globalization', zh:'全球化'}, when:{en:'1980→', zh:'1980→'},
+    desc:{en:'Capital flows freely; supply chains traverse the planet. China + India lift a billion from poverty.', zh:'资本自由流动；供应链跨越行星。中印让十亿人脱贫。'},
+    causes:['coldwar','internet'], effects:['hinge']},
+  { id:'democracy', x:200, y:280, era:'modern', name:{en:'Democratic spread', zh:'民主扩散'}, when:{en:'1776→1990s', zh:'1776→1990s'},
+    desc:{en:'From a handful of nations to ~150. Imperfect everywhere; structurally novel as a coordination form.', zh:'从少数几国扩展到约 150 国。无处完美；作为一种协调形式在结构上仍属新颖。'},
+    causes:['revolutions','ww2','industry'], effects:['hinge']},
+  { id:'ai', x:480, y:600, era:'now', name:{en:'AI takeoff', zh:'AI 起飞'}, when:{en:'2020→', zh:'2020→'},
+    desc:{en:'Compute × data × algorithms. Capability scaling sharper than expected. New cognitive substrate.', zh:'算力 × 数据 × 算法。能力扩展比预期更陡。新的认知基底。'},
+    causes:['internet','science'], effects:['hinge']},
+  { id:'hinge', x:340, y:680, era:'now', name:{en:'2026 The Hinge', zh:'2026 转折点'}, when:{en:'2026', zh:'2026'},
+    desc:{en:'Climate, AI, demography, biotech all converge. The decisions made now compound for centuries.', zh:'气候、AI、人口、生物技术全部汇合。此刻的决定将复合数百年。'},
+    causes:['climate','internet','demographic','globalization','democracy','ai'], effects:[]},
+];
+
+const CF_PRESETS = [
+  { en:'The Library of Alexandria never burned (48 BCE)', zh:'亚历山大图书馆从未被烧毁（公元前 48 年）',
+    actual:[
+      {y:'48 BCE', what:{en:'Caesar\'s siege fire damages parts of the library', zh:'凯撒围攻之火损毁部分藏书'}, changed:false},
+      {y:'391 CE', what:{en:'Christians destroy what remains of the Serapeum', zh:'基督徒摧毁萨拉皮斯神庙残部'}, changed:false},
+      {y:'1100s', what:{en:'European universities re-derive much classical learning from Arabic sources', zh:'欧洲大学从阿拉伯文献重新推出许多古典学问'}, changed:false},
+      {y:'1500s', what:{en:'Renaissance: Greek learning rediscovered via Constantinople refugees', zh:'文艺复兴：希腊学问经君士坦丁堡难民被重新发现'}, changed:false},
+      {y:'1600s', what:{en:'Scientific Revolution begins, but slowly — 200 years to recover lost methods', zh:'科学革命开始，但缓慢 —— 用 200 年恢复失落的方法'}, changed:false},
+    ],
+    counter:[
+      {y:'48 BCE', what:{en:'Library survives Caesar\'s siege; new wing added', zh:'图书馆幸免于凯撒围攻；新增一翼'}, changed:true},
+      {y:'391 CE', what:{en:'Library transitions to Christian-Hellenic synthesis center', zh:'图书馆转型为基督教-希腊化综合中心'}, changed:true},
+      {y:'600s', what:{en:'Islamic conquest preserves rather than destroys; library expands', zh:'伊斯兰征服时被保护而非破坏；图书馆扩大'}, changed:true},
+      {y:'1100s', what:{en:'European universities receive direct Greek texts — no Arabic intermediary needed', zh:'欧洲大学直接获得希腊文本 —— 无需阿拉伯中介'}, changed:true},
+      {y:'1300s', what:{en:'Scientific Revolution begins 300 years earlier', zh:'科学革命提前 300 年开始'}, changed:true},
+      {y:'1500s', what:{en:'Industrial Revolution arrives by 1500. Steam engine in cities by 1550.', zh:'工业革命 1500 年到来。1550 年城市出现蒸汽机。'}, changed:true},
+    ],
+    summary:{en:'Without the Library\'s loss, the dark ages don\'t happen — and the Industrial Revolution arrives during the Renaissance. The compound interest on 300 years of preserved learning is enormous.', zh:'若图书馆未失，黑暗时代不会发生 —— 工业革命在文艺复兴期间就到来。300 年保存学问所产生的复利极为巨大。'} },
+
+  { en:'The Black Death never happened (1346)', zh:'黑死病从未发生（1346 年）',
+    actual:[
+      {y:'1346', what:{en:'Plague reaches Crimea; merchants carry it across the Mediterranean', zh:'瘟疫到达克里米亚；商人携之跨越地中海'}, changed:false},
+      {y:'1351', what:{en:'~50% of European population dies in 5 years', zh:'5 年内约 50% 欧洲人口死亡'}, changed:false},
+      {y:'1400', what:{en:'Labor scarcity → end of serfdom in many regions', zh:'劳动力稀缺 → 多区域农奴制结束'}, changed:false},
+      {y:'1440', what:{en:'Wage labor + urbanization → conditions for Renaissance', zh:'雇佣劳动 + 城市化 → 文艺复兴条件'}, changed:false},
+    ],
+    counter:[
+      {y:'1346', what:{en:'Strain attenuated by chance; only 5% mortality', zh:'毒株偶然减弱；死亡率仅 5%'}, changed:true},
+      {y:'1400', what:{en:'Serfdom persists; labor surplus continues', zh:'农奴制持续；劳动力过剩继续'}, changed:true},
+      {y:'1440', what:{en:'No worker scarcity, no leverage, no Renaissance acceleration', zh:'无劳动力稀缺、无议价能力、无文艺复兴加速'}, changed:true},
+      {y:'1700', what:{en:'Industrial Revolution delayed ~200 years; arrives in 1950', zh:'工业革命推迟约 200 年；1950 年到来'}, changed:true},
+      {y:'2000', what:{en:'Computer age begins around 2150 instead', zh:'计算机时代约 2150 年才开始'}, changed:true},
+    ],
+    summary:{en:'The Black Death\'s horror created the labor scarcity that ended serfdom, raised wages, and made the Renaissance economically possible. Without it, modernity arrives 200 years late.', zh:'黑死病的恐怖造就了终结农奴制、提高工资、使文艺复兴经济上成为可能的劳动力稀缺。没有它，现代性迟到 200 年。'} },
+
+  { en:'The internet was never invented', zh:'互联网从未被发明',
+    actual:[
+      {y:'1969', what:{en:'ARPANET first nodes connect', zh:'ARPANET 首批节点连接'}, changed:false},
+      {y:'1983', what:{en:'TCP/IP becomes universal protocol', zh:'TCP/IP 成为通用协议'}, changed:false},
+      {y:'1991', what:{en:'World Wide Web at CERN', zh:'CERN 的万维网'}, changed:false},
+      {y:'2007', what:{en:'iPhone — internet in every pocket', zh:'iPhone —— 每个口袋里的互联网'}, changed:false},
+      {y:'2022', what:{en:'ChatGPT — generative AI mainstream', zh:'ChatGPT —— 生成式 AI 主流化'}, changed:false},
+    ],
+    counter:[
+      {y:'1969', what:{en:'ARPANET concept abandoned for direct minicomputer-to-mainframe lines', zh:'ARPANET 概念被放弃，改用小型机到大型机直连'}, changed:true},
+      {y:'1983', what:{en:'Proprietary networks dominate (CompuServe, Minitel, AOL)', zh:'专有网络主导（CompuServe、Minitel、AOL）'}, changed:true},
+      {y:'2000', what:{en:'No web; software still distributed on CDs', zh:'无网络；软件仍以光盘分发'}, changed:true},
+      {y:'2010', what:{en:'Globalization severely curtailed; supply chains regional', zh:'全球化严重萎缩；供应链区域化'}, changed:true},
+      {y:'2026', what:{en:'AI exists but as small isolated systems, not planetary models', zh:'AI 存在但为小型孤立系统，非行星级模型'}, changed:true},
+    ],
+    summary:{en:'No internet means no globalization at the present scale, no platform economy, no AI takeoff in this decade — but also no algorithmic outrage and no global pandemic propagation in 2020.', zh:'没有互联网就没有当前规模的全球化、没有平台经济、没有这个十年的 AI 起飞 —— 但也没有算法愤怒，没有 2020 年瘟疫的全球传播。'} },
+
+  { en:'Newton went into law instead of natural philosophy (1665)', zh:'牛顿走上法律而非自然哲学（1665 年）',
+    actual:[
+      {y:'1665', what:{en:'Cambridge closes for plague; Newton retreats to Woolsthorpe', zh:'瘟疫令剑桥关闭；牛顿退至伍尔索普'}, changed:false},
+      {y:'1666', what:{en:'Annus mirabilis: calculus, optics, gravity', zh:'奇迹年：微积分、光学、引力'}, changed:false},
+      {y:'1687', what:{en:'Principia published; mechanics formalized', zh:'《自然哲学的数学原理》出版；力学形式化'}, changed:false},
+      {y:'1700s', what:{en:'Newtonian framework becomes basis of physics', zh:'牛顿框架成为物理学基础'}, changed:false},
+    ],
+    counter:[
+      {y:'1665', what:{en:'Newton enrols in Inner Temple; family pressure prevails', zh:'牛顿入读内殿律学院；家族压力胜出'}, changed:true},
+      {y:'1690', what:{en:'Leibniz develops calculus alone; takes 30 extra years to gain traction', zh:'莱布尼茨独自发展微积分；需多 30 年才被广泛接受'}, changed:true},
+      {y:'1750', what:{en:'Mechanics still patchwork; orbital astronomy slower', zh:'力学仍零散；轨道天文学缓慢'}, changed:true},
+      {y:'1800', what:{en:'Industrial Revolution proceeds without unified mechanics; 50 years slower', zh:'工业革命在缺乏统一力学下推进；慢 50 年'}, changed:true},
+      {y:'1900', what:{en:'Physics in 1900 looks like physics did in 1850', zh:'1900 年的物理看起来像 1850 年的物理'}, changed:true},
+    ],
+    summary:{en:'A single person\'s career choice can delay a civilization\'s scientific maturity by 50-100 years. Genius is replaceable in principle, slow in practice.', zh:'一个人的职业选择可以让文明的科学成熟推迟 50-100 年。天才原则上可替代，实践中替代缓慢。'} },
+];
+
+const BF_CASCADES = [
+  { input:0, // monk doesn't copy
+    steps:[
+      {yr:'1408', what:{en:'A monastery scribe in northern Italy declines to copy De Rerum Natura', zh:'意大利北部修道院抄写员拒绝抄写《物性论》'}, mag:1},
+      {yr:'1417', what:{en:'Poggio Bracciolini fails to find any copy; the work is lost', zh:'波焦·布拉乔利尼未能找到任何抄本；该书失传'}, mag:10},
+      {yr:'1500s', what:{en:'Lucretian materialism does not seed Renaissance natural philosophy', zh:'卢克莱修式唯物主义未能为文艺复兴自然哲学播种'}, mag:1000},
+      {yr:'1600s', what:{en:'Atomism delayed; Galileo and Newton work in a more Aristotelian world', zh:'原子论推迟；伽利略与牛顿在更亚里士多德式世界工作'}, mag:100000},
+      {yr:'1800s', what:{en:'Chemistry and physics arrive 80-150 years late', zh:'化学与物理学迟到 80-150 年'}, mag:10000000},
+      {yr:'2026', what:{en:'Modern technology by ~2150 instead of 2025; ~3 generations of suffering avoided or postponed', zh:'现代技术约 2150 年才到来；约 3 代人的苦难被避免或延后'}, mag:1000000000},
+    ],
+    amp:{en:'A single declined manuscript copy → <b>10⁹ lives</b> rerouted across 600 years.', zh:'一份被拒抄写的抄本 → <b>10⁹ 条生命</b>在 600 年内被改变路径。'} },
+  { input:1, // teen declines coding class
+    steps:[
+      {yr:'1976', what:{en:'A teenager in Seattle declines an after-school coding class', zh:'西雅图一位青少年拒绝参加课后编程课'}, mag:1},
+      {yr:'1979', what:{en:'They take a different path through college', zh:'他们走上了大学不同路径'}, mag:1},
+      {yr:'1985', what:{en:'A particular software company isn\'t founded — or is, but with different DNA', zh:'某家特定软件公司未被创立 —— 或被创立但 DNA 不同'}, mag:1000},
+      {yr:'1995', what:{en:'PC software ecosystem develops along Apple/Unix lines instead', zh:'PC 软件生态沿 Apple/Unix 路线发展'}, mag:1000000},
+      {yr:'2010', what:{en:'Different platform economy; mobile arrives 5 years later', zh:'不同的平台经济；移动迟到 5 年'}, mag:100000000},
+      {yr:'2026', what:{en:'AI takeoff happens but with different leading labs and different ethical defaults', zh:'AI 起飞照样发生，但领先实验室不同、伦理默认值不同'}, mag:8000000000},
+    ],
+    amp:{en:'One after-school choice → <b>shape of the digital era</b>, but not its existence.', zh:'一次课后选择 → 改变<b>数字时代的形态</b>，但不改变其存在。'} },
+  { input:2, // wheat mutates
+    steps:[
+      {yr:'9000 BCE', what:{en:'A specific einkorn wheat plant in the Fertile Crescent gains a non-shattering rachis mutation', zh:'肥沃新月地带一株特定单粒小麦获得不裂穗轴突变'}, mag:1},
+      {yr:'8800 BCE', what:{en:'Humans selectively gather and replant this strain', zh:'人类有选择地采集并重植此品系'}, mag:100},
+      {yr:'8000 BCE', what:{en:'Sedentism becomes possible; villages form', zh:'定居成为可能；村庄形成'}, mag:100000},
+      {yr:'4000 BCE', what:{en:'First cities (Uruk, etc.) require this surplus calorie density', zh:'最早城市（乌鲁克等）依赖这种盈余卡路里密度'}, mag:10000000},
+      {yr:'1 CE', what:{en:'Agricultural civilization on three continents; population × 100 over hunter-gatherer baseline', zh:'三大洲农业文明；人口 ×100 于狩猎采集基线'}, mag:1000000000},
+      {yr:'2026', what:{en:'8 billion humans, civilization at planetary scale — all downstream of one wheat mutation', zh:'80 亿人类、行星级文明 —— 全为一次小麦突变的下游'}, mag:8000000000},
+    ],
+    amp:{en:'One genetic accident in one plant → <b>civilization itself</b>.', zh:'一次单株植物的遗传偶然 → <b>文明本身</b>。'} },
+  { input:3, // doctor washes hands
+    steps:[
+      {yr:'1847', what:{en:'Semmelweis at Vienna General Hospital observes maternal deaths and orders chlorine handwashing', zh:'维也纳总医院的塞麦尔维斯观察到产妇死亡并下令用氯水洗手'}, mag:1},
+      {yr:'1850', what:{en:'Maternal mortality on his ward drops 10× within months', zh:'其病房产妇死亡率几个月内下降 10 倍'}, mag:1000},
+      {yr:'1865', what:{en:'Lister extends to surgical antisepsis', zh:'李斯特将其扩展至外科消毒'}, mag:100000},
+      {yr:'1900', what:{en:'Germ theory accepted globally; surgery becomes survivable', zh:'细菌理论被全球接受；外科手术变得可生还'}, mag:100000000},
+      {yr:'2000', what:{en:'Lifespan +30 years globally; surgical interventions × 10', zh:'全球寿命 +30 年；外科干预 ×10 倍'}, mag:5000000000},
+      {yr:'2026', what:{en:'Modern medicine entirely depends on this insight', zh:'现代医学完全依赖此一洞察'}, mag:8000000000},
+    ],
+    amp:{en:'One doctor washing hands → <b>30 extra years of life</b> for everyone alive today.', zh:'一位医生洗手 → 让如今每个活人多 <b>30 年寿命</b>。'} },
+  { input:4, // sailor turns south
+    steps:[
+      {yr:'1492', what:{en:'A sailor turns south by mistake; Columbus\'s flotilla doesn\'t reach Hispaniola', zh:'一位水手误向南转；哥伦布船队未到达伊斯帕尼奥拉岛'}, mag:1},
+      {yr:'1493', what:{en:'Spanish crown loses funding interest; further westward expeditions delayed 20 years', zh:'西班牙王室对资助失去兴趣；西向远征推迟 20 年'}, mag:100},
+      {yr:'1520', what:{en:'Different European reaches Americas; different diseases, different priorities', zh:'不同欧洲人到达美洲；不同疾病、不同优先事项'}, mag:10000000},
+      {yr:'1600', what:{en:'Demographic catastrophe of indigenous Americas different in scale and timing', zh:'美洲原住民人口灾难在规模和时机上不同'}, mag:50000000},
+      {yr:'1800', what:{en:'Different colonial powers, different national borders, different American republics', zh:'不同的殖民势力、不同的国界、不同的美洲共和国'}, mag:1000000000},
+      {yr:'2026', what:{en:'Modern world: same in physics, completely different in geopolitics', zh:'现代世界：物理上相同，地缘政治上完全不同'}, mag:8000000000},
+    ],
+    amp:{en:'One navigation error → <b>5 centuries</b> of different geopolitics.', zh:'一次导航失误 → <b>5 个世纪</b>不同的地缘政治。'} },
+];
+
+const FUTURES = [
+  { cls:'opt', tag:{en:'OPTIMISTIC · P=20%', zh:'乐观 · P=20%'}, name:{en:'The Coordinated Century', zh:'协调的世纪'},
+    prob:{en:'<b>Assumes:</b> humanity coordinates on climate, AI alignment, and biosecurity.', zh:'<b>假设：</b>人类在气候、AI 对齐、生物安全上协调。'},
+    events:[
+      {y:'2030', w:{en:'AI alignment research scaled 100×; major labs sign capability pause on highest-risk training runs', zh:'AI 对齐研究规模化 100 倍；主要实验室就最高风险训练签署能力暂停'}},
+      {y:'2040', w:{en:'Net-zero achieved in major economies; carbon removal at gigaton scale', zh:'主要经济体实现净零；碳移除达吉吨级'}},
+      {y:'2055', w:{en:'AGI deployed; productivity gains shared via revenue redistribution', zh:'AGI 部署；通过收益再分配共享生产力提升'}},
+      {y:'2075', w:{en:'Lifespan extension reaches 110 years average healthspan', zh:'寿命延长达健康寿命平均 110 岁'}},
+      {y:'2090', w:{en:'Mars + Moon colonies become economically self-sustaining', zh:'火星 + 月球殖民地实现经济自给'}},
+      {y:'2126', w:{en:'A century-long synthesis of biology, intelligence, and energy. Civilization deepens.', zh:'生物、智能、能量的百年综合。文明深化。'}},
+    ],
+    end:{en:'Civilization survives the bottleneck. Most futures still possible.', zh:'文明度过瓶颈。多数未来仍可能。'} },
+  { cls:'neu', tag:{en:'NEUTRAL · P=55%', zh:'中性 · P=55%'}, name:{en:'The Muddled Century', zh:'糊里糊涂的世纪'},
+    prob:{en:'<b>Assumes:</b> partial coordination, partial collapse. Most likely path.', zh:'<b>假设：</b>部分协调、部分崩塌。最可能路径。'},
+    events:[
+      {y:'2030', w:{en:'Climate damages accelerate; insurance markets break in coastal regions', zh:'气候损失加速；沿海保险市场崩坏'}},
+      {y:'2045', w:{en:'AI integrated into 60% of work; significant inequality but not collapse', zh:'AI 融入 60% 工作；显著不平等但非崩塌'}},
+      {y:'2060', w:{en:'~3°C warming locked in; large-scale migration normalized', zh:'锁定约 3°C 升温；大规模迁徙常态化'}},
+      {y:'2080', w:{en:'Demographic transition drops global population to 6.5B', zh:'人口转型让全球人口降至 65 亿'}},
+      {y:'2100', w:{en:'Multipolar world: 6 power blocs, no clear hegemon', zh:'多极世界：6 个力量集团，无明显霸主'}},
+      {y:'2126', w:{en:'Humanity continues, scarred but functional. Some flourishing pockets, some failed states.', zh:'人类继续，伤痕累累但仍可运转。一些繁荣局部，一些失败国家。'}},
+    ],
+    end:{en:'No singular outcome. The 22nd century looks like the 20th — uneven.', zh:'没有单一结果。22 世纪像 20 世纪 —— 不平均。'} },
+  { cls:'cat', tag:{en:'CATASTROPHIC · P=25%', zh:'灾难性 · P=25%'}, name:{en:'The Cascade Century', zh:'级联崩塌的世纪'},
+    prob:{en:'<b>Assumes:</b> climate, AI misalignment, or pandemic crosses cascading threshold.', zh:'<b>假设：</b>气候、AI 错位、瘟疫跨过级联阈值。'},
+    events:[
+      {y:'2032', w:{en:'AMOC collapse signals trigger Atlantic climate disruption', zh:'AMOC 崩塌信号触发大西洋气候紊乱'}},
+      {y:'2040', w:{en:'Failed state cascade in 12 countries; 400M climate refugees', zh:'12 国失败国家级联；4 亿气候难民'}},
+      {y:'2050', w:{en:'Major AI misuse incident — civilizational confidence in tech collapses', zh:'重大 AI 误用事件 —— 对技术的文明级信心崩塌'}},
+      {y:'2065', w:{en:'Engineered pandemic; 200M deaths; surveillance state hardens', zh:'工程瘟疫；2 亿死亡；监控国家硬化'}},
+      {y:'2090', w:{en:'Population at 4B; many regions return to subsistence patterns', zh:'人口 40 亿；许多地区回归生计模式'}},
+      {y:'2126', w:{en:'Industrial civilization persists in pockets; global trade ~30% of 2025 levels', zh:'工业文明在局部存续；全球贸易约为 2025 年 30% 水平'}},
+    ],
+    end:{en:'Civilization survived but the project of universal flourishing was paused for centuries.', zh:'文明幸存，但普遍繁荣的事业被暂停数个世纪。'} },
+];
+
+const RANKING = [
+  { rank:1, yr:'~9 kya', name:{en:'Agriculture', zh:'农业'}, sub:{en:'allowed cities, states, surplus', zh:'催生城市、国家、盈余'}, score:98, lives:8000000000 },
+  { rank:2, yr:'~3200 BCE', name:{en:'Writing', zh:'文字'}, sub:{en:'memory beyond living humans', zh:'超越活人的记忆'}, score:96, lives:8000000000 },
+  { rank:3, yr:'1440', name:{en:'Printing press', zh:'印刷机'}, sub:{en:'knowledge becomes mass', zh:'知识成为大众'}, score:93, lives:8000000000 },
+  { rank:4, yr:'1700s', name:{en:'Industrial Revolution', zh:'工业革命'}, sub:{en:'energy stops being scarce', zh:'能量不再稀缺'}, score:97, lives:8000000000 },
+  { rank:5, yr:'1850-1950', name:{en:'Germ theory + antibiotics', zh:'细菌理论 + 抗生素'}, sub:{en:'+30 years of life globally', zh:'全球 +30 年寿命'}, score:92, lives:8000000000 },
+  { rank:6, yr:'1947', name:{en:'Transistor', zh:'晶体管'}, sub:{en:'foundation of digital civilization', zh:'数字文明的基础'}, score:91, lives:8000000000 },
+  { rank:7, yr:'1969-1991', name:{en:'Internet + Web', zh:'互联网 + 万维网'}, sub:{en:'planetary nervous system', zh:'行星神经系统'}, score:88, lives:5400000000 },
+  { rank:8, yr:'~100 kya', name:{en:'Recursive language', zh:'递归语言'}, sub:{en:'two minds, one thought', zh:'两个心智，一个念头'}, score:99, lives:8000000000 },
+  { rank:9, yr:'1517', name:{en:'Reformation', zh:'宗教改革'}, sub:{en:'broke single religious authority', zh:'打破单一宗教权威'}, score:78, lives:1500000000 },
+  { rank:10, yr:'1939-1945', name:{en:'WWII + nuclear weapons', zh:'二战 + 核武器'}, sub:{en:'set 20th-century geopolitics', zh:'定下 20 世纪地缘政治'}, score:85, lives:8000000000 },
+  { rank:11, yr:'1900', name:{en:'Demographic transition', zh:'人口转型'}, sub:{en:'mortality drops, then fertility', zh:'死亡率先降，生育率后跟'}, score:82, lives:8000000000 },
+  { rank:12, yr:'2020s', name:{en:'AI takeoff', zh:'AI 起飞'}, sub:{en:'cognitive substrate change', zh:'认知基底变革'}, score:87, lives:8000000000, future:true },
+  { rank:13, yr:'1492', name:{en:'Columbus reaches Americas', zh:'哥伦布到达美洲'}, sub:{en:'started Columbian exchange', zh:'开启哥伦布交换'}, score:80, lives:1000000000 },
+  { rank:14, yr:'1789', name:{en:'French Revolution', zh:'法国大革命'}, sub:{en:'modern political forms born', zh:'现代政治形式诞生'}, score:74, lives:2000000000 },
+  { rank:15, yr:'1917', name:{en:'Russian Revolution', zh:'俄国革命'}, sub:{en:'communist alternative emerged', zh:'共产主义另类方案出现'}, score:72, lives:1500000000 },
+];
+
+/* ════════════════════════ I18N ════════════════════════ */
+function isZh(){ return document.body.classList.contains('zh'); }
+function applyLang(lang){
+  document.body.classList.toggle('zh', lang==='zh');
+  localStorage.setItem('tm-lang', lang);
+  document.documentElement.lang = lang==='zh' ? 'zh-CN' : 'en';
+  document.getElementById('lang-btn').textContent = lang==='zh' ? 'EN' : '中文';
+  document.querySelectorAll('[data-en], [data-zh]').forEach(el=>{
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+    const txt = lang==='zh' ? el.getAttribute('data-zh') : el.getAttribute('data-en');
+    if (txt != null) el.innerHTML = txt;
+  });
+  document.querySelectorAll('input[data-en-placeholder]').forEach(el=>{
+    el.placeholder = lang==='zh' ? el.dataset.zhPlaceholder : el.dataset.enPlaceholder;
+  });
+  document.querySelectorAll('option[data-en], option[data-zh]').forEach(o=>{
+    o.textContent = lang==='zh' ? (o.getAttribute('data-zh') || o.textContent) : (o.getAttribute('data-en') || o.textContent);
+  });
+  renderTL(); renderCG(curCG); renderCFPresets(); renderCF(curCF); renderBF(); renderFP(); renderRanking();
+}
+document.getElementById('lang-btn').onclick=()=>applyLang(isZh()?'en':'zh');
+
+/* STARFIELD */
+const starsCanvas = document.getElementById('stars');
+const starCtx = starsCanvas.getContext('2d');
+function sizeStars(){starsCanvas.width=innerWidth;starsCanvas.height=innerHeight;}
+sizeStars(); window.addEventListener('resize', sizeStars);
+const stars = Array.from({length:100},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.4+.3,o:Math.random()*.6+.2}));
+function animStars(){starCtx.clearRect(0,0,starsCanvas.width,starsCanvas.height);stars.forEach(s=>{s.o+=(Math.random()-.5)*.04;s.o=Math.max(.1,Math.min(.9,s.o));starCtx.beginPath();starCtx.arc(s.x,s.y,s.r,0,Math.PI*2);starCtx.fillStyle=`rgba(238,223,182,${s.o})`;starCtx.fill();});requestAnimationFrame(animStars);}
+animStars();
+
+/* ════════════════════════ MODULE 1 — TIMELINE ════════════════════════ */
+let curLevel = 'era', curEvent = 0;
+function renderTL(){
+  const lang = isZh()?'zh':'en';
+  const levels = [{id:'era',en:'Eras (13.8 Gya → 2026)',zh:'纪元（138 亿年前 → 2026）'},
+                  {id:'century',en:'Centuries (1500 → 2025)',zh:'世纪（1500 → 2025）'},
+                  {id:'decade',en:'Decades (1900 → 2025)',zh:'十年（1900 → 2025）'}];
+  document.getElementById('tl-zoom').innerHTML = levels.map(l=>
+    `<button class="${l.id===curLevel?'active':''}" data-id="${l.id}">${l[lang]}</button>`).join('');
+  document.querySelectorAll('#tl-zoom button').forEach(b=>b.onclick=()=>{ curLevel=b.dataset.id; curEvent=0; renderTL(); });
+  const events = TL_LEVELS[curLevel];
+  document.getElementById('tl-track').innerHTML = events.map((e,i)=>{
+    const pct = (i/(events.length-1))*100;
+    return `<div class="tl-event ${i===curEvent?'active':''}" data-i="${i}" style="left:${pct}%;">
+      <div class="tl-event-label">${lang==='zh'?e.tZh:e.t}</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.tl-event').forEach(d=>d.onclick=()=>{ curEvent=+d.dataset.i; renderTL(); });
+  const e = events[curEvent];
+  document.getElementById('tl-detail').innerHTML = `
+    <div>
+      <div class="when">${e.when[lang]}</div>
+      <div class="title">${e.name[lang]}</div>
+      <div class="epoch">${e.epoch[lang]}</div>
+    </div>
+    <div class="body">
+      <p>${e.desc[lang]}</p>
+      <h5>${lang==='zh'?'原因':'Causes'}</h5>
+      <ul>${(lang==='zh'?e.causes.zh:e.causes.en).map(c=>`<li>${c}</li>`).join('')}</ul>
+      <h5>${lang==='zh'?'后果':'Consequences'}</h5>
+      <ul>${(lang==='zh'?e.effects.zh:e.effects.en).map(c=>`<li>${c}</li>`).join('')}</ul>
+      ${e.related && e.related.length ? `<h5>${lang==='zh'?'相关事件':'Related events'}</h5><div class="related">${e.related.map(r=>`<span class="tl-rel" data-r="${r}">→ ${r}</span>`).join('')}</div>` : ''}
+    </div>
+  `;
+  document.querySelectorAll('.tl-rel').forEach(b=>b.onclick=()=>{
+    const target = events.findIndex(x=>x.related && x.related.includes(b.dataset.r));
+    // Try to find by quick name match
+    const idx = events.findIndex(x=>x.name.en.toLowerCase().includes(b.dataset.r) || (x.related||[]).includes(b.dataset.r));
+    if (idx >= 0) { curEvent = idx; renderTL(); }
+  });
+}
+
+/* ════════════════════════ MODULE 2 — CAUSAL GRAPH ════════════════════════ */
+let curCG = 'industry';
+function renderCG(activeId){
+  curCG = activeId;
+  const lang = isZh()?'zh':'en';
+  const svg = document.getElementById('cg-svg');
+  let html = '';
+  // Edges
+  CG_NODES.forEach(n=>{
+    n.effects.forEach(eid=>{
+      const t = CG_NODES.find(x=>x.id===eid);
+      if (!t) return;
+      const isHighlight = n.id===activeId || t.id===activeId;
+      html += `<line x1="${n.x}" y1="${n.y}" x2="${t.x}" y2="${t.y}" stroke="${isHighlight?'#ffd166':'rgba(238,223,182,.12)'}" stroke-width="${isHighlight?1.5:0.7}" opacity="${isHighlight?.85:.4}"/>`;
+      // Arrow head
+      if (isHighlight) {
+        const dx = t.x - n.x, dy = t.y - n.y, len = Math.sqrt(dx*dx+dy*dy);
+        const ux = dx/len, uy = dy/len;
+        const ax = t.x - ux*16, ay = t.y - uy*16;
+        const px = -uy, py = ux;
+        html += `<polygon points="${ax+px*4},${ay+py*4} ${ax-px*4},${ay-py*4} ${t.x-ux*8},${t.y-uy*8}" fill="#ffd166"/>`;
+      }
+    });
+  });
+  // Nodes
+  CG_NODES.forEach(n=>{
+    const isActive = n.id===activeId;
+    const r = isActive ? 11 : 7;
+    html += `<g class="cg-node" data-id="${n.id}" style="cursor:pointer;">
+      <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${isActive?'#ffd166':'#0d1424'}" stroke="${isActive?'#ffd166':'rgba(238,223,182,.4)'}" stroke-width="${isActive?2.5:1.4}"/>
+      <text x="${n.x}" y="${n.y - r - 6}" text-anchor="middle" fill="#eedfb6" font-family="IBM Plex Sans" font-size="10" font-weight="${isActive?600:400}" pointer-events="none">${n.name[lang]}</text>
+      <text x="${n.x}" y="${n.y - r - 17}" text-anchor="middle" fill="#56e6ff" font-family="JetBrains Mono" font-size="8" pointer-events="none">${n.when[lang]}</text>
+    </g>`;
+  });
+  svg.innerHTML = html;
+  svg.querySelectorAll('.cg-node').forEach(g=>g.onclick=()=>renderCG(g.dataset.id));
+  // Info
+  const node = CG_NODES.find(n=>n.id===activeId);
+  const causeNodes = node.causes.map(id=>CG_NODES.find(n=>n.id===id)).filter(Boolean);
+  const effectNodes = node.effects.map(id=>CG_NODES.find(n=>n.id===id)).filter(Boolean);
+  document.getElementById('cg-info').innerHTML = `
+    <div class="layer">${node.when[lang]}</div>
+    <div class="name">${node.name[lang]}</div>
+    <p>${node.desc[lang]}</p>
+    <div class="traces">
+      <div class="trace causes">
+        <div class="k">← ${lang==='zh'?'原因（向后追溯）':'CAUSES (trace backward)'}</div>
+        ${causeNodes.length ? `<ul>${causeNodes.map(c=>`<li data-id="${c.id}">${c.name[lang]} <span style="color:var(--faint);">· ${c.when[lang]}</span></li>`).join('')}</ul>` : `<div style="color:var(--faint);font-style:italic;font-size:.86rem;">${lang==='zh'?'（无明确前因 — 起点节点）':'(no explicit causes — origin node)'}</div>`}
+      </div>
+      <div class="trace effects">
+        <div class="k">→ ${lang==='zh'?'后果（向前追踪）':'EFFECTS (trace forward)'}</div>
+        ${effectNodes.length ? `<ul>${effectNodes.map(c=>`<li data-id="${c.id}">${c.name[lang]} <span style="color:var(--faint);">· ${c.when[lang]}</span></li>`).join('')}</ul>` : `<div style="color:var(--faint);font-style:italic;font-size:.86rem;">${lang==='zh'?'（无下游 — 当前节点）':'(no downstream — present node)'}</div>`}
+      </div>
+    </div>
+  `;
+  document.querySelectorAll('.trace li').forEach(l=>l.onclick=()=>renderCG(l.dataset.id));
+}
+
+/* ════════════════════════ MODULE 3 — COUNTERFACTUAL ════════════════════════ */
+let curCF = 0;
+function renderCFPresets(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('cf-presets').innerHTML = CF_PRESETS.map((p,i)=>
+    `<button class="cf-preset" data-i="${i}">${p[lang]}</button>`).join('');
+  document.querySelectorAll('.cf-preset').forEach(b=>b.onclick=()=>{ curCF=+b.dataset.i; document.getElementById('cf-input').value = CF_PRESETS[curCF][lang]; renderCF(curCF); });
+}
+function renderCF(idx){
+  const lang = isZh()?'zh':'en';
+  const p = CF_PRESETS[idx];
+  if (!p) return;
+  const eventHtml = (e) => `<div class="cf-event ${e.changed?'changed':''}"><div class="yr">${e.y}</div><div class="what">${e.what[lang]}</div></div>`;
+  document.getElementById('cf-fork').innerHTML = `
+    <div class="cf-branch actual">
+      <div class="tag">${lang==='zh'?'实际时间线':'ACTUAL TIMELINE'}</div>
+      <h5>${lang==='zh'?'你所继承的世界':'The world you inherited'}</h5>
+      <div class="events">${p.actual.map(eventHtml).join('')}</div>
+    </div>
+    <div class="cf-branch counter">
+      <div class="tag">${lang==='zh'?'反事实时间线':'COUNTERFACTUAL TIMELINE'}</div>
+      <h5>"${p[lang]}"</h5>
+      <div class="events">${p.counter.map(eventHtml).join('')}</div>
+    </div>
+  `;
+  document.getElementById('cf-summary').textContent = p.summary[lang];
+}
+document.getElementById('cf-run').onclick = ()=>renderCF(curCF);
+document.getElementById('cf-input').addEventListener('keydown', e=>{ if (e.key==='Enter') renderCF(curCF); });
+
+/* ════════════════════════ MODULE 4 — BUTTERFLY ════════════════════════ */
+function renderBF(){
+  const lang = isZh()?'zh':'en';
+  const idx = parseInt(document.getElementById('bf-input').value);
+  const c = BF_CASCADES[idx];
+  function fmtMag(m){
+    if (m >= 1e9) return (m/1e9).toFixed(1)+'B';
+    if (m >= 1e6) return (m/1e6).toFixed(0)+'M';
+    if (m >= 1e3) return (m/1e3).toFixed(0)+'K';
+    return m.toString();
+  }
+  document.getElementById('bf-cascade').innerHTML = c.steps.map((s,i)=>`
+    <div class="bf-step s${i+1}">
+      <div class="order">GEN ${i+1}</div>
+      <div class="yr">${s.yr}</div>
+      <div class="what">${s.what[lang]}</div>
+      <div class="mag">${fmtMag(s.mag)}</div>
+    </div>
+  `).join('');
+  document.getElementById('bf-amp').innerHTML = c.amp[lang];
+}
+document.getElementById('bf-input').addEventListener('change', renderBF);
+
+/* ════════════════════════ MODULE 5 — FUTURE ════════════════════════ */
+function renderFP(){
+  const lang = isZh()?'zh':'en';
+  document.getElementById('fp-stage').innerHTML = FUTURES.map(f=>`
+    <div class="fp-branch ${f.cls}">
+      <div class="tag">${f.tag[lang]}</div>
+      <h5>${f.name[lang]}</h5>
+      <div class="prob">${f.prob[lang]}</div>
+      <div class="timeline">
+        ${f.events.map(e=>`<div class="fp-event-future"><div class="yr">${e.y}</div><div class="what">${e.w[lang]}</div></div>`).join('')}
+      </div>
+      <div class="fp-end">"${f.end[lang]}"</div>
+    </div>
+  `).join('');
+}
+
+/* ════════════════════════ MODULE 6 — RANKING ════════════════════════ */
+function renderRanking(){
+  const lang = isZh()?'zh':'en';
+  const head = `<div class="ir-row head">
+    <div data-en="#" data-zh="排">#</div>
+    <div data-en="Year" data-zh="年">${lang==='zh'?'年':'Year'}</div>
+    <div data-en="Event" data-zh="事件">${lang==='zh'?'事件':'Event'}</div>
+    <div data-en="Score" data-zh="得分" style="text-align:right;">${lang==='zh'?'得分':'Score'}</div>
+    <div data-en="Magnitude" data-zh="影响幅度">${lang==='zh'?'影响幅度':'Magnitude'}</div>
+    <div data-en="Lives" data-zh="生命数" style="text-align:right;">${lang==='zh'?'生命数':'Lives'}</div>
+  </div>`;
+  // Sort by score desc
+  const sorted = [...RANKING].sort((a,b)=>b.score-a.score);
+  function fmt(n){ if (n>=1e9) return (n/1e9).toFixed(1)+'B'; if (n>=1e6) return (n/1e6).toFixed(0)+'M'; return n; }
+  const rows = sorted.map((r,i)=>`
+    <div class="ir-row">
+      <div class="rank ${i<3?'gold':''}">${i+1}</div>
+      <div class="yr">${r.yr}</div>
+      <div class="name">${r.name[lang]}<small>${r.sub[lang]}</small></div>
+      <div class="num">${r.score}</div>
+      <div class="meter"><div style="width:${r.score}%;"></div></div>
+      <div class="num ${r.future?'future':''}">${fmt(r.lives)}</div>
+    </div>
+  `).join('');
+  document.getElementById('ir-table').innerHTML = head + rows;
+}
+
+/* INIT */
+applyLang(localStorage.getItem('tm-lang') || 'en');
+
+const io = new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting && e.target.classList.add('in')), {threshold:.12});
+document.querySelectorAll('.section-head, .tl-stage, .cg-stage, .cf-stage, .bf-stage, .fp-stage, .ir-stage').forEach(el=>{
+  el.classList.add('fadeup'); io.observe(el);
+});
+</script>
+</body>
+</html>
